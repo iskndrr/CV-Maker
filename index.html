@@ -1,0 +1,2352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickCV — ATS-Friendly CV Maker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --accent: #0f4c5c;
+      --accent-soft: #e6f2f5;
+      --accent-hover: #0a3642;
+      --success: #047857;
+      --success-bg: #ecfdf5;
+      --warning: #b45309;
+      --warning-bg: #fffbeb;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-paper: 0 10px 30px rgba(15, 23, 42, 0.1);
+      --cv-accent: #0f4c5c;
+      --cv-scale: 1;
+      --cv-gap: 14px;
+      --cv-font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---------- Top Toolbar ---------- */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: nowrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #0f172a, #0f4c5c);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text);
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .ats-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: #a7f3d0;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .ats-pill.mid {
+      background: var(--warning-bg);
+      color: var(--warning);
+      border-color: #fde68a;
+    }
+
+    .ats-pill.low {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .ats-pill:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-muted);
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-subtle);
+      border-color: transparent;
+      color: var(--text);
+    }
+
+    .btn-danger {
+      color: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-bg);
+      border-color: #fecaca;
+    }
+
+    .btn-sm {
+      height: 28px;
+      padding: 0 9px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-soft);
+      cursor: pointer;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .icon-btn.danger:hover {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    /* ---------- Mobile Switcher ---------- */
+    .mobile-tabs {
+      display: none;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 14px;
+      gap: 6px;
+    }
+
+    .mobile-tab {
+      flex: 1;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .mobile-tab.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: #b6dbe3;
+    }
+
+    /* ---------- Main Workspace ---------- */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(360px, 470px) minmax(0, 1fr);
+      min-height: calc(100vh - 55px);
+      align-items: start;
+    }
+
+    /* ---------- Left Editor Pane ---------- */
+    .editor-pane {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: calc(100vh - 55px);
+    }
+
+    .editor-controls-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .control-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: #e9eef3;
+      padding: 2px;
+      border-radius: 8px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .swatches {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .swatch:hover {
+      transform: scale(1.1);
+    }
+
+    .swatch.active {
+      outline: 2px solid var(--text);
+      outline-offset: 2px;
+    }
+
+    /* Accordion Sections */
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .section-header {
+      width: 100%;
+      border: none;
+      background: var(--surface);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+    }
+
+    .section-header:hover {
+      background: var(--surface-subtle);
+    }
+
+    .section-title {
+      font-weight: 600;
+      font-size: 13.5px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-count {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-soft);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .chevron {
+      color: var(--text-soft);
+      transition: transform 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .section-card.open .chevron {
+      transform: rotate(180deg);
+    }
+
+    .section-body {
+      display: none;
+      padding: 4px 14px 14px;
+      border-top: 1px solid var(--border);
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-card.open .section-body {
+      display: flex;
+    }
+
+    /* Form Inputs */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .field-hint {
+      font-weight: 400;
+      color: var(--text-soft);
+      font-size: 11px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="url"],
+    textarea,
+    select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--surface);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 76px;
+      line-height: 1.45;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15, 76, 92, 0.12);
+    }
+
+    /* Repeatable Item Cards */
+    .item-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      background: var(--surface-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .item-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .item-box-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .item-box-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    /* Skills chips */
+    .skills-input-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid #cce3e8;
+    }
+
+    .chip button {
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      font-size: 14px;
+      line-height: 1;
+      padding: 0 1px;
+      cursor: pointer;
+    }
+
+    .chip button:hover {
+      color: var(--danger);
+    }
+
+    .editor-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--text-soft);
+    }
+
+    /* ---------- Right Preview Pane ---------- */
+    .preview-pane {
+      padding: 22px 24px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .preview-note {
+      width: 100%;
+      max-width: 210mm;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .preview-note-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+
+    .paper-shell {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+    }
+
+    /* A4 Paper */
+    .cv-paper {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      color: #111827;
+      box-shadow: var(--shadow-paper);
+      border-radius: 4px;
+      padding: 15mm 16mm;
+      font-family: var(--cv-font);
+      font-size: calc(10pt * var(--cv-scale));
+      line-height: 1.42;
+      transition: padding 0.15s ease;
+    }
+
+    .cv-paper.template-classic {
+      --cv-font: "Merriweather", Georgia, "Times New Roman", serif;
+    }
+
+    .cv-paper.template-modern {
+      --cv-font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .cv-paper.template-compact {
+      --cv-font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 11mm 13mm;
+      font-size: calc(9.2pt * var(--cv-scale));
+      line-height: 1.34;
+    }
+
+    /* CV Typography & Structure (Single-Column ATS Safe) */
+    .cv-header {
+      margin-bottom: var(--cv-gap);
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--cv-accent);
+    }
+
+    .cv-paper.template-classic .cv-header {
+      text-align: center;
+      border-bottom: 1.5px solid #1e293b;
+    }
+
+    .cv-name {
+      margin: 0;
+      font-size: 20pt;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+      line-height: 1.15;
+    }
+
+    .cv-paper.template-classic .cv-name {
+      font-size: 19pt;
+      letter-spacing: 0.01em;
+    }
+
+    .cv-headline {
+      margin: 4px 0 0;
+      font-size: 10.8pt;
+      font-weight: 600;
+      color: var(--cv-accent);
+    }
+
+    .cv-contact {
+      margin: 7px 0 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      font-size: 8.8pt;
+      color: #334155;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .cv-paper.template-classic .cv-contact {
+      justify-content: center;
+    }
+
+    .cv-contact a {
+      color: #334155;
+      text-decoration: none;
+    }
+
+    .cv-contact span.sep {
+      color: #94a3b8;
+    }
+
+    .cv-section {
+      margin-bottom: var(--cv-gap);
+      page-break-inside: auto;
+    }
+
+    .cv-section-heading {
+      margin: 0 0 7px;
+      font-size: 9.8pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cv-accent);
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 3px;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .cv-paper.template-classic .cv-section-heading {
+      color: #0f172a;
+      border-bottom: 1px solid #334155;
+    }
+
+    .cv-summary {
+      margin: 0;
+      color: #1f2937;
+      white-space: pre-line;
+    }
+
+    .cv-entry {
+      margin-bottom: 10px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .cv-entry:last-child {
+      margin-bottom: 0;
+    }
+
+    .cv-entry-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .cv-entry-title {
+      font-weight: 700;
+      font-size: 10.2pt;
+      color: #0f172a;
+    }
+
+    .cv-entry-date {
+      font-size: 8.8pt;
+      font-weight: 500;
+      color: #475569;
+      white-space: nowrap;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .cv-entry-sub {
+      font-size: 9.3pt;
+      color: #334155;
+      font-weight: 500;
+      margin-top: 1px;
+    }
+
+    .cv-bullets {
+      margin: 4px 0 0;
+      padding-left: 17px;
+      color: #1f2937;
+    }
+
+    .cv-bullets li {
+      margin-bottom: 2.5px;
+    }
+
+    .cv-skills-text {
+      margin: 0;
+      color: #1f2937;
+      line-height: 1.5;
+    }
+
+    .cv-inline-list {
+      margin: 0;
+      padding-left: 17px;
+      color: #1f2937;
+    }
+
+    .cv-inline-list li {
+      margin-bottom: 2px;
+    }
+
+    .cv-empty-hint {
+      color: #94a3b8;
+      font-style: italic;
+      font-size: 9.5pt;
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    /* ---------- Modal & Toast ---------- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 12px;
+      max-width: 460px;
+      width: 100%;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: var(--surface-subtle);
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      font-size: 12.5px;
+    }
+
+    .check-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .check-dot.pass {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid #6ee7b7;
+    }
+
+    .check-dot.warn {
+      background: var(--warning-bg);
+      color: var(--warning);
+      border: 1px solid #fcd34d;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 120;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1020px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .mobile-tabs {
+        display: flex;
+      }
+
+      .editor-pane {
+        border-right: none;
+        min-height: auto;
+      }
+
+      .workspace[data-view="editor"] .preview-pane {
+        display: none;
+      }
+
+      .workspace[data-view="preview"] .editor-pane {
+        display: none;
+      }
+
+      .preview-pane {
+        padding: 14px 10px 30px;
+      }
+
+      .cv-paper {
+        width: 100%;
+        min-height: auto;
+        padding: 20px 18px;
+      }
+
+      .brand-sub {
+        display: none;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .topbar {
+        padding: 8px 10px;
+        gap: 6px;
+      }
+
+      .toolbar-actions {
+        gap: 4px;
+      }
+
+      .ats-pill {
+        padding: 4px 8px;
+        font-size: 11px;
+      }
+
+      .btn-icon-mobile {
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border-color: var(--border);
+      }
+
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .btn-label-hide-sm {
+        display: none;
+      }
+    }
+
+    /* ---------- Print / Real Selectable PDF Export ---------- */
+    @page {
+      size: A4;
+      margin: 12mm;
+    }
+
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .topbar,
+      .mobile-tabs,
+      .editor-pane,
+      .preview-note,
+      .modal-backdrop,
+      .toast {
+        display: none !important;
+      }
+
+      .workspace {
+        display: block !important;
+        min-height: auto !important;
+      }
+
+      .preview-pane {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .paper-shell {
+        display: block !important;
+        overflow: visible !important;
+      }
+
+      .cv-paper {
+        width: 100% !important;
+        min-height: auto !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .cv-paper.template-compact {
+        padding: 0 !important;
+      }
+
+      a {
+        color: inherit !important;
+        text-decoration: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">CV</div>
+      <div class="brand-text">
+        <div class="brand-title">QuickCV</div>
+        <div class="brand-sub">Clean, ATS-friendly CV builder — 100% browser-based</div>
+      </div>
+    </div>
+
+    <div class="toolbar-actions">
+      <button type="button" id="atsScoreBtn" class="ats-pill" title="View ATS readiness checklist">
+        <span id="atsDot">●</span>
+        <span id="atsScoreText">ATS 92%</span>
+      </button>
+      <button type="button" id="exportJsonBtn" class="btn btn-ghost btn-icon-mobile" title="Save your CV data as a JSON backup" aria-label="Save backup JSON">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+          <polyline points="17 21 17 13 7 13 7 21"></polyline>
+          <polyline points="7 3 7 8 15 8"></polyline>
+        </svg>
+        <span class="btn-label-hide-sm">Save Backup</span>
+      </button>
+      <button type="button" id="importJsonBtn" class="btn btn-ghost btn-icon-mobile" title="Load a previously saved JSON backup" aria-label="Load backup JSON">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+        <span class="btn-label-hide-sm">Load</span>
+      </button>
+      <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
+      <button type="button" id="printPdfBtn" class="btn btn-primary" title="Export clean, selectable-text PDF">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span>Export PDF</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="mobile-tabs" aria-label="View switcher">
+    <button type="button" class="mobile-tab active" data-view="editor">Edit CV</button>
+    <button type="button" class="mobile-tab" data-view="preview">Live Preview</button>
+  </nav>
+
+  <main class="workspace" id="workspace" data-view="editor">
+    <!-- Left Editor Column -->
+    <section class="editor-pane" aria-label="CV Editor">
+      <div class="editor-controls-card">
+        <div class="control-row">
+          <span class="control-label">Template</span>
+          <div class="segmented" role="group" aria-label="CV Template">
+            <button type="button" class="seg-btn active" data-template="modern">Modern</button>
+            <button type="button" class="seg-btn" data-template="classic">Classic</button>
+            <button type="button" class="seg-btn" data-template="compact">Compact</button>
+          </div>
+        </div>
+        <div class="control-row">
+          <span class="control-label">Spacing</span>
+          <div class="segmented" role="group" aria-label="Spacing density">
+            <button type="button" class="seg-btn" data-density="tight">Tight</button>
+            <button type="button" class="seg-btn active" data-density="balanced">Balanced</button>
+            <button type="button" class="seg-btn" data-density="airy">Airy</button>
+          </div>
+        </div>
+        <div class="control-row">
+          <span class="control-label">Accent</span>
+          <div class="swatches" role="group" aria-label="Accent color">
+            <button type="button" class="swatch active" data-color="#0f4c5c" style="background:#0f4c5c" title="Deep Teal"></button>
+            <button type="button" class="swatch" data-color="#1e3a8a" style="background:#1e3a8a" title="Navy Blue"></button>
+            <button type="button" class="swatch" data-color="#111827" style="background:#111827" title="Charcoal"></button>
+            <button type="button" class="swatch" data-color="#334155" style="background:#334155" title="Slate"></button>
+            <button type="button" class="swatch" data-color="#7f1d1d" style="background:#7f1d1d" title="Burgundy"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Personal Details -->
+      <article class="section-card open" data-section="personal">
+        <button type="button" class="section-header" data-toggle="personal">
+          <span class="section-title">Personal Details</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="section-body">
+          <div class="grid-2">
+            <div class="field">
+              <label for="f-name">Full Name</label>
+              <input id="f-name" type="text" placeholder="e.g. Alex Carter" />
+            </div>
+            <div class="field">
+              <label for="f-headline">Target Role / Title</label>
+              <input id="f-headline" type="text" placeholder="e.g. Operations Team Leader" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="f-email">Email</label>
+              <input id="f-email" type="email" placeholder="you@example.com" />
+            </div>
+            <div class="field">
+              <label for="f-phone">Phone</label>
+              <input id="f-phone" type="tel" placeholder="+20 100 000 0000" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="f-location">Location</label>
+              <input id="f-location" type="text" placeholder="City, Country" />
+            </div>
+            <div class="field">
+              <label for="f-linkedin">LinkedIn URL</label>
+              <input id="f-linkedin" type="text" placeholder="linkedin.com/in/yourname" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="f-portfolio">Portfolio / GitHub <span class="field-hint">Optional</span></label>
+            <input id="f-portfolio" type="text" placeholder="github.com/yourname" />
+          </div>
+        </div>
+      </article>
+
+      <!-- Professional Summary -->
+      <article class="section-card open" data-section="summary">
+        <button type="button" class="section-header" data-toggle="summary">
+          <span class="section-title">Professional Summary</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="section-body">
+          <div class="field">
+            <label for="f-summary">Summary <span class="field-hint" id="summaryWordCount">0 words</span></label>
+            <textarea id="f-summary" rows="4" placeholder="Write 2–4 crisp sentences covering your role, strongest skills, and measurable impact."></textarea>
+          </div>
+        </div>
+      </article>
+
+      <!-- Work Experience -->
+      <article class="section-card open" data-section="experience">
+        <button type="button" class="section-header" data-toggle="experience">
+          <span class="section-title">Work Experience <span class="section-count" id="expCount">0</span></span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="section-body">
+          <div id="experienceList" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <button type="button" id="addExperienceBtn" class="btn btn-sm">+ Add Experience</button>
+        </div>
+      </article>
+
+      <!-- Skills -->
+      <article class="section-card open" data-section="skills">
+        <button type="button" class="section-header" data-toggle="skills">
+          <span class="section-title">Skills <span class="section-count" id="skillsCount">0</span></span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="section-body">
+          <div class="skills-input-row">
+            <input id="skillInput" type="text" placeholder="Type a skill (or comma-separated list) and press Enter" />
+            <button type="button" id="addSkillBtn" class="btn btn-sm btn-primary">Add</button>
+          </div>
+          <div id="skillsList" class="chip-list"></div>
+        </div>
+      </article>
+
+      <!-- Education -->
+      <article class="section-card" data-section="education">
+        <button type="button" class="section-header" data-toggle="education">
+          <span class="section-title">Education <span class="section-count" id="eduCount">0</span></span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="section-body">
+          <div id="educationList" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <button type="button" id="addEducationBtn" class="btn btn-sm">+ Add Education</button>
+        </div>
+      </article>
+
+      <!-- Certifications -->
+      <article class="section-card" data-section="certifications">
+        <button type="button" class="section-header" data-toggle="certifications">
+          <span class="section-title">Certifications <span class="section-count" id="certCount">0</span></span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="section-body">
+          <div id="certList" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <button type="button" id="addCertBtn" class="btn btn-sm">+ Add Certification</button>
+        </div>
+      </article>
+
+      <!-- Projects -->
+      <article class="section-card" data-section="projects">
+        <button type="button" class="section-header" data-toggle="projects">
+          <span class="section-title">Projects <span class="section-count" id="projCount">0</span></span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="section-body">
+          <div id="projectList" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <button type="button" id="addProjectBtn" class="btn btn-sm">+ Add Project</button>
+        </div>
+      </article>
+
+      <!-- Languages -->
+      <article class="section-card" data-section="languages">
+        <button type="button" class="section-header" data-toggle="languages">
+          <span class="section-title">Languages <span class="section-count" id="langCount">0</span></span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="section-body">
+          <div id="languageList" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <button type="button" id="addLangBtn" class="btn btn-sm">+ Add Language</button>
+        </div>
+      </article>
+
+      <div class="editor-footer">
+        <span>Auto-saved locally in your browser.</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" id="loadSampleBtn" class="btn btn-sm btn-ghost">Load Sample</button>
+          <button type="button" id="clearAllBtn" class="btn btn-sm btn-ghost btn-danger">Clear All</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Live Preview Column -->
+    <section class="preview-pane" aria-label="CV Live Preview">
+      <div class="preview-note">
+        <span class="preview-note-badge">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--success)"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+          Single-column ATS layout • A4
+        </span>
+        <span>Tip: Click <strong>Export PDF</strong> and choose <strong>Save as PDF</strong> for selectable text.</span>
+      </div>
+
+      <div class="paper-shell">
+        <div id="cvPaper" class="cv-paper template-modern" role="document" aria-label="Rendered CV Preview"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ATS Checklist Modal -->
+  <div class="modal-backdrop" id="atsModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="atsModalTitle">
+      <div class="modal-head">
+        <h2 class="modal-title" id="atsModalTitle">ATS Readiness Check</h2>
+        <button type="button" class="icon-btn" id="closeAtsModalBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="atsChecklistBody"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-primary" id="doneAtsModalBtn">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-backdrop" id="confirmModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+      <div class="modal-head">
+        <h2 class="modal-title" id="confirmModalTitle">Confirm Action</h2>
+        <button type="button" class="icon-btn" id="closeConfirmModalBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmModalMessage" style="margin:0;color:var(--text-muted);font-size:13.5px;"></p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="cancelConfirmBtn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="acceptConfirmBtn">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "quickcv_ats_state_v1";
+
+      function createSampleData() {
+        return {
+          template: "modern",
+          density: "balanced",
+          accent: "#0f4c5c",
+          personal: {
+            name: "Omar Hassan",
+            headline: "Operations Team Leader | CSAT, AHT & QA Performance",
+            email: "omar.hassan@example.com",
+            phone: "+20 100 555 0194",
+            location: "Alexandria, Egypt",
+            linkedin: "linkedin.com/in/omar-hassan",
+            portfolio: "github.com/omarhassan"
+          },
+          summary:
+            "Results-driven Operations Team Leader with experience managing high-volume frontline support teams, daily interval pacing, and core KPI performance across CSAT, AHT, and QA. Combines people-first coaching with practical data analysis and workflow optimization to raise service quality while keeping operations calm and predictable.",
+          experience: [
+            {
+              id: "exp-1",
+              role: "Operations Team Leader",
+              company: "Horizon Outsourcing",
+              location: "Alexandria, Egypt",
+              start: "Aug 2024",
+              end: "Present",
+              bullets:
+                "Lead and coach a frontline team of 18 agents to consistently hit CSAT, AHT, and QA targets.\nManage real-time daily intervals and queue balance to reduce peak-hour delays by 16%.\nRun weekly outlier coaching sessions with clear action plans, improving team QA scores from 84% to 92%.\nResolve escalated customer issues promptly while maintaining policy compliance and team morale."
+            },
+            {
+              id: "exp-2",
+              role: "Senior Customer Support Specialist",
+              company: "Horizon Outsourcing",
+              location: "Alexandria, Egypt",
+              start: "Nov 2022",
+              end: "Aug 2024",
+              bullets:
+                "Handled high-priority order, delivery, and payment escalations with a 94% CSAT rating.\nDocumented recurring workflow bottlenecks and shared troubleshooting checklists that cut onboarding ramp time."
+            }
+          ],
+          skills: [
+            "Team Leadership",
+            "Operations Management",
+            "KPI Tracking (CSAT, AHT, QA)",
+            "Coaching & Mentoring",
+            "Escalation Management",
+            "Quality Assurance",
+            "Process Improvement",
+            "Workforce Scheduling",
+            "Customer Experience",
+            "Google Sheets & Excel",
+            "Data Reporting"
+          ],
+          education: [
+            {
+              id: "edu-1",
+              degree: "Bachelor of Arts",
+              school: "Alexandria University",
+              year: "2019 – 2023",
+              details: "Faculty of Arts"
+            }
+          ],
+          certifications: [
+            {
+              id: "cert-1",
+              name: "Customer Service & Operations Management",
+              issuer: "Coursera",
+              year: "2024"
+            },
+            {
+              id: "cert-2",
+              name: "UX Design Fundamentals",
+              issuer: "Information Technology Institute (ITI)",
+              year: "2022"
+            }
+          ],
+          projects: [
+            {
+              id: "proj-1",
+              name: "Team KPI & Coaching Tracker",
+              tech: "Google Sheets, Apps Script",
+              desc: "Automated daily tracker for agent CSAT, AHT, and QA trends to flag coaching outliers in minutes."
+            }
+          ],
+          languages: [
+            { id: "lang-1", name: "Arabic", level: "Native" },
+            { id: "lang-2", name: "English", level: "Professional Working" }
+          ]
+        };
+      }
+
+      function createEmptyData() {
+        return {
+          template: state.template || "modern",
+          density: state.density || "balanced",
+          accent: state.accent || "#0f4c5c",
+          personal: {
+            name: "",
+            headline: "",
+            email: "",
+            phone: "",
+            location: "",
+            linkedin: "",
+            portfolio: ""
+          },
+          summary: "",
+          experience: [],
+          skills: [],
+          education: [],
+          certifications: [],
+          projects: [],
+          languages: []
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object" && parsed.personal) {
+              return Object.assign(createSampleData(), parsed);
+            }
+          }
+        } catch (err) {
+          // Ignore storage restrictions
+        }
+        return createSampleData();
+      }
+
+      let state = loadState();
+      let pendingConfirmAction = null;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Ignore storage quota or private mode issues
+        }
+      }
+
+      function uid(prefix) {
+        return prefix + "-" + Math.random().toString(36).slice(2, 9);
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatLink(raw) {
+        const val = String(raw || "").trim();
+        if (!val) return "";
+        if (/^https?:\/\//i.test(val)) return val;
+        return "https://" + val;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      function openConfirm(title, message, actionLabel, onConfirm) {
+        document.getElementById("confirmModalTitle").textContent = title;
+        document.getElementById("confirmModalMessage").textContent = message;
+        document.getElementById("acceptConfirmBtn").textContent = actionLabel || "Continue";
+        pendingConfirmAction = onConfirm;
+        const modal = document.getElementById("confirmModal");
+        modal.classList.add("open");
+        modal.setAttribute("aria-hidden", "false");
+      }
+
+      function closeConfirm() {
+        pendingConfirmAction = null;
+        const modal = document.getElementById("confirmModal");
+        modal.classList.remove("open");
+        modal.setAttribute("aria-hidden", "true");
+      }
+
+      /* ---------- ATS Score Engine ---------- */
+      function computeAtsChecks() {
+        const p = state.personal;
+        const summaryWords = (state.summary || "").trim().split(/\s+/).filter(Boolean).length;
+        const totalBullets = state.experience.reduce((acc, item) => {
+          return acc + (item.bullets || "").split("\n").map((l) => l.trim()).filter(Boolean).length;
+        }, 0);
+        const hasNumbers = state.experience.some((item) => /\d+[%+]?/.test(item.bullets || ""));
+
+        const checks = [
+          {
+            label: "Full name & target role filled in",
+            pass: Boolean(p.name.trim() && p.headline.trim()),
+            tip: "Add both your full name and target job title at the top."
+          },
+          {
+            label: "Contact info complete (email & phone)",
+            pass: Boolean(p.email.trim() && p.phone.trim()),
+            tip: "Recruiters and ATS parsers expect an email address and phone number."
+          },
+          {
+            label: "Location & LinkedIn profile included",
+            pass: Boolean(p.location.trim() && p.linkedin.trim()),
+            tip: "Include City, Country and your LinkedIn URL."
+          },
+          {
+            label: "Focused professional summary (25–85 words)",
+            pass: summaryWords >= 25 && summaryWords <= 95,
+            tip: `Currently ${summaryWords} words. Aim for 2–4 concise sentences.`
+          },
+          {
+            label: "Work experience with bullet points (3+ total)",
+            pass: state.experience.length >= 1 && totalBullets >= 3,
+            tip: `Currently ${totalBullets} bullet(s). Put one achievement per line.`
+          },
+          {
+            label: "Measurable results / numbers used",
+            pass: hasNumbers,
+            tip: "Include metrics like percentages, team size, CSAT, or hours saved."
+          },
+          {
+            label: "Skills section populated (6+ skills)",
+            pass: state.skills.length >= 6,
+            tip: `Currently ${state.skills.length} skill(s). Match keywords from job posts.`
+          },
+          {
+            label: "Education section included",
+            pass: state.education.length >= 1,
+            tip: "Add at least one degree, diploma, or relevant program."
+          }
+        ];
+
+        const passed = checks.filter((c) => c.pass).length;
+        const score = Math.round((passed / checks.length) * 100);
+        return { score, checks };
+      }
+
+      function renderAtsBadge() {
+        const { score } = computeAtsChecks();
+        const pill = document.getElementById("atsScoreBtn");
+        const txt = document.getElementById("atsScoreText");
+        pill.classList.remove("mid", "low");
+        if (score < 55) pill.classList.add("low");
+        else if (score < 85) pill.classList.add("mid");
+        txt.textContent = "ATS " + score + "%";
+      }
+
+      function openAtsModal() {
+        const { score, checks } = computeAtsChecks();
+        const body = document.getElementById("atsChecklistBody");
+        body.innerHTML =
+          `<div style="font-size:13px;color:var(--text-muted);margin-bottom:2px;">
+            Your CV scores <strong>${score}%</strong> on core ATS readability and completeness checks.
+          </div>` +
+          checks
+            .map(
+              (c) => `
+            <div class="check-item">
+              <span class="check-dot ${c.pass ? "pass" : "warn"}">${c.pass ? "✓" : "!"}</span>
+              <div>
+                <div style="font-weight:600;color:var(--text);">${escapeHtml(c.label)}</div>
+                ${c.pass ? "" : `<div style="color:var(--text-soft);font-size:12px;margin-top:2px;">${escapeHtml(c.tip)}</div>`}
+              </div>
+            </div>`
+            )
+            .join("");
+
+        const modal = document.getElementById("atsModal");
+        modal.classList.add("open");
+        modal.setAttribute("aria-hidden", "false");
+      }
+
+      function closeAtsModal() {
+        const modal = document.getElementById("atsModal");
+        modal.classList.remove("open");
+        modal.setAttribute("aria-hidden", "true");
+      }
+
+      /* ---------- Render CV Preview ---------- */
+      function renderPreview() {
+        const paper = document.getElementById("cvPaper");
+        paper.className = "cv-paper template-" + state.template;
+        paper.style.setProperty("--cv-accent", state.accent);
+
+        const densityMap = {
+          tight: { scale: "0.93", gap: "10px" },
+          balanced: { scale: "1", gap: "14px" },
+          airy: { scale: "1.05", gap: "18px" }
+        };
+        const d = densityMap[state.density] || densityMap.balanced;
+        paper.style.setProperty("--cv-scale", d.scale);
+        paper.style.setProperty("--cv-gap", d.gap);
+
+        const p = state.personal;
+        const contactParts = [];
+        if (p.location.trim()) contactParts.push(`<span>${escapeHtml(p.location)}</span>`);
+        if (p.phone.trim()) contactParts.push(`<span>${escapeHtml(p.phone)}</span>`);
+        if (p.email.trim()) contactParts.push(`<a href="mailto:${escapeHtml(p.email)}">${escapeHtml(p.email)}</a>`);
+        if (p.linkedin.trim()) {
+          contactParts.push(`<a href="${escapeHtml(formatLink(p.linkedin))}" target="_blank" rel="noopener">${escapeHtml(p.linkedin.replace(/^https?:\/\//i, ""))}</a>`);
+        }
+        if (p.portfolio.trim()) {
+          contactParts.push(`<a href="${escapeHtml(formatLink(p.portfolio))}" target="_blank" rel="noopener">${escapeHtml(p.portfolio.replace(/^https?:\/\//i, ""))}</a>`);
+        }
+
+        const hasAnyContent =
+          p.name.trim() ||
+          p.headline.trim() ||
+          state.summary.trim() ||
+          state.experience.length ||
+          state.skills.length ||
+          state.education.length ||
+          state.certifications.length ||
+          state.projects.length ||
+          state.languages.length;
+
+        if (!hasAnyContent) {
+          paper.innerHTML = `<div class="cv-empty-hint">Start filling in your details on the left — your ATS-friendly CV will appear here in real time.</div>`;
+          renderAtsBadge();
+          return;
+        }
+
+        let html = "";
+
+        // Header
+        html += `<header class="cv-header">`;
+        html += `<h1 class="cv-name">${escapeHtml(p.name || "Your Full Name")}</h1>`;
+        if (p.headline.trim()) {
+          html += `<p class="cv-headline">${escapeHtml(p.headline)}</p>`;
+        }
+        if (contactParts.length) {
+          html += `<div class="cv-contact">${contactParts.join(`<span class="sep">|</span>`)}</div>`;
+        }
+        html += `</header>`;
+
+        // Summary
+        if (state.summary.trim()) {
+          html += `
+            <section class="cv-section">
+              <h2 class="cv-section-heading">Professional Summary</h2>
+              <p class="cv-summary">${escapeHtml(state.summary.trim())}</p>
+            </section>`;
+        }
+
+        // Experience
+        if (state.experience.length) {
+          html += `<section class="cv-section"><h2 class="cv-section-heading">Experience</h2>`;
+          state.experience.forEach((item) => {
+            const dates = [item.start, item.end].filter((x) => (x || "").trim()).join(" – ");
+            const sub = [item.company, item.location].filter((x) => (x || "").trim()).join(" • ");
+            const bullets = (item.bullets || "")
+              .split("\n")
+              .map((b) => b.replace(/^[•\-*]\s*/, "").trim())
+              .filter(Boolean);
+
+            html += `
+              <div class="cv-entry">
+                <div class="cv-entry-top">
+                  <span class="cv-entry-title">${escapeHtml(item.role || "Role Title")}</span>
+                  ${dates ? `<span class="cv-entry-date">${escapeHtml(dates)}</span>` : ""}
+                </div>
+                ${sub ? `<div class="cv-entry-sub">${escapeHtml(sub)}</div>` : ""}
+                ${
+                  bullets.length
+                    ? `<ul class="cv-bullets">${bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join("")}</ul>`
+                    : ""
+                }
+              </div>`;
+          });
+          html += `</section>`;
+        }
+
+        // Skills
+        if (state.skills.length) {
+          html += `
+            <section class="cv-section">
+              <h2 class="cv-section-heading">Skills</h2>
+              <p class="cv-skills-text">${state.skills.map((s) => escapeHtml(s)).join(" • ")}</p>
+            </section>`;
+        }
+
+        // Projects
+        if (state.projects.length) {
+          html += `<section class="cv-section"><h2 class="cv-section-heading">Projects</h2>`;
+          state.projects.forEach((proj) => {
+            html += `
+              <div class="cv-entry">
+                <div class="cv-entry-top">
+                  <span class="cv-entry-title">${escapeHtml(proj.name || "Project Name")}</span>
+                  ${proj.tech ? `<span class="cv-entry-date">${escapeHtml(proj.tech)}</span>` : ""}
+                </div>
+                ${proj.desc ? `<p class="cv-summary" style="margin-top:2px;">${escapeHtml(proj.desc)}</p>` : ""}
+              </div>`;
+          });
+          html += `</section>`;
+        }
+
+        // Education
+        if (state.education.length) {
+          html += `<section class="cv-section"><h2 class="cv-section-heading">Education</h2>`;
+          state.education.forEach((edu) => {
+            const sub = [edu.school, edu.details].filter((x) => (x || "").trim()).join(" • ");
+            html += `
+              <div class="cv-entry">
+                <div class="cv-entry-top">
+                  <span class="cv-entry-title">${escapeHtml(edu.degree || "Degree")}</span>
+                  ${edu.year ? `<span class="cv-entry-date">${escapeHtml(edu.year)}</span>` : ""}
+                </div>
+                ${sub ? `<div class="cv-entry-sub">${escapeHtml(sub)}</div>` : ""}
+              </div>`;
+          });
+          html += `</section>`;
+        }
+
+        // Certifications
+        if (state.certifications.length) {
+          html += `<section class="cv-section"><h2 class="cv-section-heading">Certifications</h2><ul class="cv-inline-list">`;
+          state.certifications.forEach((cert) => {
+            const parts = [escapeHtml(cert.name || "Certification")];
+            if (cert.issuer) parts.push(` — ${escapeHtml(cert.issuer)}`);
+            if (cert.year) parts.push(` (${escapeHtml(cert.year)})`);
+            html += `<li><strong>${parts[0]}</strong>${parts.slice(1).join("")}</li>`;
+          });
+          html += `</ul></section>`;
+        }
+
+        // Languages
+        if (state.languages.length) {
+          const langText = state.languages
+            .filter((l) => (l.name || "").trim())
+            .map((l) => (l.level ? `${escapeHtml(l.name)} (${escapeHtml(l.level)})` : escapeHtml(l.name)))
+            .join(" • ");
+          if (langText) {
+            html += `
+              <section class="cv-section">
+                <h2 class="cv-section-heading">Languages</h2>
+                <p class="cv-skills-text">${langText}</p>
+              </section>`;
+          }
+        }
+
+        paper.innerHTML = html;
+        renderAtsBadge();
+      }
+
+      /* ---------- Render Editor Forms ---------- */
+      function syncTopControls() {
+        document.querySelectorAll("[data-template]").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.template === state.template);
+        });
+        document.querySelectorAll("[data-density]").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.density === state.density);
+        });
+        document.querySelectorAll("[data-color]").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.color === state.accent);
+        });
+      }
+
+      function syncStaticInputs() {
+        const p = state.personal;
+        document.getElementById("f-name").value = p.name || "";
+        document.getElementById("f-headline").value = p.headline || "";
+        document.getElementById("f-email").value = p.email || "";
+        document.getElementById("f-phone").value = p.phone || "";
+        document.getElementById("f-location").value = p.location || "";
+        document.getElementById("f-linkedin").value = p.linkedin || "";
+        document.getElementById("f-portfolio").value = p.portfolio || "";
+        document.getElementById("f-summary").value = state.summary || "";
+        updateSummaryWordCount();
+      }
+
+      function updateSummaryWordCount() {
+        const wc = (state.summary || "").trim().split(/\s+/).filter(Boolean).length;
+        document.getElementById("summaryWordCount").textContent = wc + (wc === 1 ? " word" : " words");
+      }
+
+      function renderCounts() {
+        document.getElementById("expCount").textContent = state.experience.length;
+        document.getElementById("skillsCount").textContent = state.skills.length;
+        document.getElementById("eduCount").textContent = state.education.length;
+        document.getElementById("certCount").textContent = state.certifications.length;
+        document.getElementById("projCount").textContent = state.projects.length;
+        document.getElementById("langCount").textContent = state.languages.length;
+      }
+
+      function renderExperienceEditor() {
+        const container = document.getElementById("experienceList");
+        container.innerHTML = state.experience
+          .map(
+            (item, idx) => `
+          <div class="item-box" data-id="${escapeHtml(item.id)}">
+            <div class="item-box-head">
+              <span class="item-box-label">${escapeHtml(item.role || "New Role")}${item.company ? " · " + escapeHtml(item.company) : ""}</span>
+              <div class="item-box-actions">
+                <button type="button" class="icon-btn" data-move-exp="up" data-idx="${idx}" title="Move up" ${idx === 0 ? "disabled" : ""}>↑</button>
+                <button type="button" class="icon-btn" data-move-exp="down" data-idx="${idx}" title="Move down" ${idx === state.experience.length - 1 ? "disabled" : ""}>↓</button>
+                <button type="button" class="icon-btn danger" data-del-exp="${escapeHtml(item.id)}" title="Delete">✕</button>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Role Title</label><input type="text" data-exp-field="role" data-id="${escapeHtml(item.id)}" value="${escapeHtml(item.role)}" placeholder="Operations Team Leader" /></div>
+              <div class="field"><label>Company</label><input type="text" data-exp-field="company" data-id="${escapeHtml(item.id)}" value="${escapeHtml(item.company)}" placeholder="Company Name" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Start Date</label><input type="text" data-exp-field="start" data-id="${escapeHtml(item.id)}" value="${escapeHtml(item.start)}" placeholder="Aug 2024" /></div>
+              <div class="field"><label>End Date</label><input type="text" data-exp-field="end" data-id="${escapeHtml(item.id)}" value="${escapeHtml(item.end)}" placeholder="Present" /></div>
+            </div>
+            <div class="field"><label>Location</label><input type="text" data-exp-field="location" data-id="${escapeHtml(item.id)}" value="${escapeHtml(item.location)}" placeholder="City, Country" /></div>
+            <div class="field">
+              <label>Achievements <span class="field-hint">One bullet per line</span></label>
+              <textarea rows="3" data-exp-field="bullets" data-id="${escapeHtml(item.id)}" placeholder="Led a team of 15 agents...&#10;Improved CSAT from 86% to 93%...">${escapeHtml(item.bullets)}</textarea>
+            </div>
+          </div>`
+          )
+          .join("");
+        renderCounts();
+      }
+
+      function renderSkillsEditor() {
+        const list = document.getElementById("skillsList");
+        list.innerHTML = state.skills
+          .map(
+            (skill, i) => `
+          <span class="chip">
+            ${escapeHtml(skill)}
+            <button type="button" data-del-skill="${i}" aria-label="Remove ${escapeHtml(skill)}">×</button>
+          </span>`
+          )
+          .join("");
+        renderCounts();
+      }
+
+      function renderEducationEditor() {
+        const container = document.getElementById("educationList");
+        container.innerHTML = state.education
+          .map(
+            (edu) => `
+          <div class="item-box">
+            <div class="item-box-head">
+              <span class="item-box-label">${escapeHtml(edu.degree || "Education Entry")}</span>
+              <button type="button" class="icon-btn danger" data-del-edu="${escapeHtml(edu.id)}" title="Delete">✕</button>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Degree / Program</label><input type="text" data-edu-field="degree" data-id="${escapeHtml(edu.id)}" value="${escapeHtml(edu.degree)}" placeholder="Bachelor of Arts" /></div>
+              <div class="field"><label>Year</label><input type="text" data-edu-field="year" data-id="${escapeHtml(edu.id)}" value="${escapeHtml(edu.year)}" placeholder="2019 – 2023" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>School / University</label><input type="text" data-edu-field="school" data-id="${escapeHtml(edu.id)}" value="${escapeHtml(edu.school)}" placeholder="University Name" /></div>
+              <div class="field"><label>Details <span class="field-hint">Optional</span></label><input type="text" data-edu-field="details" data-id="${escapeHtml(edu.id)}" value="${escapeHtml(edu.details)}" placeholder="Faculty / Honors" /></div>
+            </div>
+          </div>`
+          )
+          .join("");
+        renderCounts();
+      }
+
+      function renderCertEditor() {
+        const container = document.getElementById("certList");
+        container.innerHTML = state.certifications
+          .map(
+            (cert) => `
+          <div class="item-box">
+            <div class="item-box-head">
+              <span class="item-box-label">${escapeHtml(cert.name || "Certification")}</span>
+              <button type="button" class="icon-btn danger" data-del-cert="${escapeHtml(cert.id)}" title="Delete">✕</button>
+            </div>
+            <div class="field"><label>Name</label><input type="text" data-cert-field="name" data-id="${escapeHtml(cert.id)}" value="${escapeHtml(cert.name)}" placeholder="Course or Certificate" /></div>
+            <div class="grid-2">
+              <div class="field"><label>Issuer</label><input type="text" data-cert-field="issuer" data-id="${escapeHtml(cert.id)}" value="${escapeHtml(cert.issuer)}" placeholder="Udacity, Coursera, etc." /></div>
+              <div class="field"><label>Year</label><input type="text" data-cert-field="year" data-id="${escapeHtml(cert.id)}" value="${escapeHtml(cert.year)}" placeholder="2024" /></div>
+            </div>
+          </div>`
+          )
+          .join("");
+        renderCounts();
+      }
+
+      function renderProjectEditor() {
+        const container = document.getElementById("projectList");
+        container.innerHTML = state.projects
+          .map(
+            (proj) => `
+          <div class="item-box">
+            <div class="item-box-head">
+              <span class="item-box-label">${escapeHtml(proj.name || "Project")}</span>
+              <button type="button" class="icon-btn danger" data-del-proj="${escapeHtml(proj.id)}" title="Delete">✕</button>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Project Name</label><input type="text" data-proj-field="name" data-id="${escapeHtml(proj.id)}" value="${escapeHtml(proj.name)}" placeholder="Project Title" /></div>
+              <div class="field"><label>Tools / Tech</label><input type="text" data-proj-field="tech" data-id="${escapeHtml(proj.id)}" value="${escapeHtml(proj.tech)}" placeholder="Excel, React, etc." /></div>
+            </div>
+            <div class="field"><label>Brief Description</label><textarea rows="2" data-proj-field="desc" data-id="${escapeHtml(proj.id)}" placeholder="What did you build and what problem did it solve?">${escapeHtml(proj.desc)}</textarea></div>
+          </div>`
+          )
+          .join("");
+        renderCounts();
+      }
+
+      function renderLanguageEditor() {
+        const container = document.getElementById("languageList");
+        container.innerHTML = state.languages
+          .map(
+            (lang) => `
+          <div class="item-box">
+            <div class="item-box-head">
+              <span class="item-box-label">${escapeHtml(lang.name || "Language")}</span>
+              <button type="button" class="icon-btn danger" data-del-lang="${escapeHtml(lang.id)}" title="Delete">✕</button>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Language</label><input type="text" data-lang-field="name" data-id="${escapeHtml(lang.id)}" value="${escapeHtml(lang.name)}" placeholder="English" /></div>
+              <div class="field"><label>Level</label><input type="text" data-lang-field="level" data-id="${escapeHtml(lang.id)}" value="${escapeHtml(lang.level)}" placeholder="Native / Fluent / B2" /></div>
+            </div>
+          </div>`
+          )
+          .join("");
+        renderCounts();
+      }
+
+      function renderAllEditors() {
+        syncTopControls();
+        syncStaticInputs();
+        renderExperienceEditor();
+        renderSkillsEditor();
+        renderEducationEditor();
+        renderCertEditor();
+        renderProjectEditor();
+        renderLanguageEditor();
+        renderPreview();
+      }
+
+      /* ---------- Event Wiring ---------- */
+      // Mobile view toggle
+      document.querySelectorAll(".mobile-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const view = tab.dataset.view;
+          document.getElementById("workspace").setAttribute("data-view", view);
+          document.querySelectorAll(".mobile-tab").forEach((t) => t.classList.toggle("active", t === tab));
+        });
+      });
+
+      // Accordion toggles
+      document.querySelectorAll("[data-toggle]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const card = btn.closest(".section-card");
+          card.classList.toggle("open");
+        });
+      });
+
+      // Template / density / accent
+      document.querySelectorAll("[data-template]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.template = btn.dataset.template;
+          syncTopControls();
+          saveState();
+          renderPreview();
+        });
+      });
+
+      document.querySelectorAll("[data-density]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.density = btn.dataset.density;
+          syncTopControls();
+          saveState();
+          renderPreview();
+        });
+      });
+
+      document.querySelectorAll("[data-color]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.accent = btn.dataset.color;
+          syncTopControls();
+          saveState();
+          renderPreview();
+        });
+      });
+
+      // Personal fields
+      ["name", "headline", "email", "phone", "location", "linkedin", "portfolio"].forEach((key) => {
+        document.getElementById("f-" + key).addEventListener("input", (e) => {
+          state.personal[key] = e.target.value;
+          saveState();
+          renderPreview();
+        });
+      });
+
+      // Summary
+      document.getElementById("f-summary").addEventListener("input", (e) => {
+        state.summary = e.target.value;
+        updateSummaryWordCount();
+        saveState();
+        renderPreview();
+      });
+
+      // Experience events (delegated)
+      document.getElementById("addExperienceBtn").addEventListener("click", () => {
+        state.experience.unshift({
+          id: uid("exp"),
+          role: "",
+          company: "",
+          location: "",
+          start: "",
+          end: "",
+          bullets: ""
+        });
+        saveState();
+        renderExperienceEditor();
+        renderPreview();
+      });
+
+      const expList = document.getElementById("experienceList");
+      expList.addEventListener("input", (e) => {
+        const field = e.target.dataset.expField;
+        const id = e.target.dataset.id;
+        if (!field || !id) return;
+        const item = state.experience.find((x) => x.id === id);
+        if (!item) return;
+        item[field] = e.target.value;
+        const label = e.target.closest(".item-box").querySelector(".item-box-label");
+        if (label) {
+          label.textContent = (item.role || "New Role") + (item.company ? " · " + item.company : "");
+        }
+        saveState();
+        renderPreview();
+      });
+
+      expList.addEventListener("click", (e) => {
+        const delBtn = e.target.closest("[data-del-exp]");
+        if (delBtn) {
+          const id = delBtn.dataset.delExp;
+          state.experience = state.experience.filter((x) => x.id !== id);
+          saveState();
+          renderExperienceEditor();
+          renderPreview();
+          return;
+        }
+        const moveBtn = e.target.closest("[data-move-exp]");
+        if (moveBtn) {
+          const idx = Number(moveBtn.dataset.idx);
+          const dir = moveBtn.dataset.moveExp === "up" ? -1 : 1;
+          const target = idx + dir;
+          if (target >= 0 && target < state.experience.length) {
+            const temp = state.experience[idx];
+            state.experience[idx] = state.experience[target];
+            state.experience[target] = temp;
+            saveState();
+            renderExperienceEditor();
+            renderPreview();
+          }
+        }
+      });
+
+      // Skills events
+      function addSkillsFromInput() {
+        const input = document.getElementById("skillInput");
+        const parts = input.value
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+        if (!parts.length) return;
+        let added = 0;
+        parts.forEach((skill) => {
+          if (!state.skills.some((s) => s.toLowerCase() === skill.toLowerCase())) {
+            state.skills.push(skill);
+            added++;
+          }
+        });
+        input.value = "";
+        if (added) {
+          saveState();
+          renderSkillsEditor();
+          renderPreview();
+        }
+      }
+
+      document.getElementById("addSkillBtn").addEventListener("click", addSkillsFromInput);
+      document.getElementById("skillInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          addSkillsFromInput();
+        }
+      });
+
+      document.getElementById("skillsList").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-del-skill]");
+        if (!btn) return;
+        const idx = Number(btn.dataset.delSkill);
+        state.skills.splice(idx, 1);
+        saveState();
+        renderSkillsEditor();
+        renderPreview();
+      });
+
+      // Education
+      document.getElementById("addEducationBtn").addEventListener("click", () => {
+        state.education.push({ id: uid("edu"), degree: "", school: "", year: "", details: "" });
+        saveState();
+        renderEducationEditor();
+        renderPreview();
+      });
+
+      const eduList = document.getElementById("educationList");
+      eduList.addEventListener("input", (e) => {
+        const field = e.target.dataset.eduField;
+        const id = e.target.dataset.id;
+        if (!field || !id) return;
+        const item = state.education.find((x) => x.id === id);
+        if (!item) return;
+        item[field] = e.target.value;
+        const label = e.target.closest(".item-box").querySelector(".item-box-label");
+        if (label) label.textContent = item.degree || "Education Entry";
+        saveState();
+        renderPreview();
+      });
+      eduList.addEventListener("click", (e) => {
+        const del = e.target.closest("[data-del-edu]");
+        if (!del) return;
+        state.education = state.education.filter((x) => x.id !== del.dataset.delEdu);
+        saveState();
+        renderEducationEditor();
+        renderPreview();
+      });
+
+      // Certifications
+      document.getElementById("addCertBtn").addEventListener("click", () => {
+        state.certifications.push({ id: uid("cert"), name: "", issuer: "", year: "" });
+        saveState();
+        renderCertEditor();
+        renderPreview();
+      });
+      const certList = document.getElementById("certList");
+      certList.addEventListener("input", (e) => {
+        const field = e.target.dataset.certField;
+        const id = e.target.dataset.id;
+        if (!field || !id) return;
+        const item = state.certifications.find((x) => x.id === id);
+        if (!item) return;
+        item[field] = e.target.value;
+        const label = e.target.closest(".item-box").querySelector(".item-box-label");
+        if (label) label.textContent = item.name || "Certification";
+        saveState();
+        renderPreview();
+      });
+      certList.addEventListener("click", (e) => {
+        const del = e.target.closest("[data-del-cert]");
+        if (!del) return;
+        state.certifications = state.certifications.filter((x) => x.id !== del.dataset.delCert);
+        saveState();
+        renderCertEditor();
+        renderPreview();
+      });
+
+      // Projects
+      document.getElementById("addProjectBtn").addEventListener("click", () => {
+        state.projects.push({ id: uid("proj"), name: "", tech: "", desc: "" });
+        saveState();
+        renderProjectEditor();
+        renderPreview();
+      });
+      const projectList = document.getElementById("projectList");
+      projectList.addEventListener("input", (e) => {
+        const field = e.target.dataset.projField;
+        const id = e.target.dataset.id;
+        if (!field || !id) return;
+        const item = state.projects.find((x) => x.id === id);
+        if (!item) return;
+        item[field] = e.target.value;
+        const label = e.target.closest(".item-box").querySelector(".item-box-label");
+        if (label) label.textContent = item.name || "Project";
+        saveState();
+        renderPreview();
+      });
+      projectList.addEventListener("click", (e) => {
+        const del = e.target.closest("[data-del-proj]");
+        if (!del) return;
+        state.projects = state.projects.filter((x) => x.id !== del.dataset.delProj);
+        saveState();
+        renderProjectEditor();
+        renderPreview();
+      });
+
+      // Languages
+      document.getElementById("addLangBtn").addEventListener("click", () => {
+        state.languages.push({ id: uid("lang"), name: "", level: "" });
+        saveState();
+        renderLanguageEditor();
+        renderPreview();
+      });
+      const langList = document.getElementById("languageList");
+      langList.addEventListener("input", (e) => {
+        const field = e.target.dataset.langField;
+        const id = e.target.dataset.id;
+        if (!field || !id) return;
+        const item = state.languages.find((x) => x.id === id);
+        if (!item) return;
+        item[field] = e.target.value;
+        const label = e.target.closest(".item-box").querySelector(".item-box-label");
+        if (label) label.textContent = item.name || "Language";
+        saveState();
+        renderPreview();
+      });
+      langList.addEventListener("click", (e) => {
+        const del = e.target.closest("[data-del-lang]");
+        if (!del) return;
+        state.languages = state.languages.filter((x) => x.id !== del.dataset.delLang);
+        saveState();
+        renderLanguageEditor();
+        renderPreview();
+      });
+
+      // Export PDF
+      document.getElementById("printPdfBtn").addEventListener("click", () => {
+        const baseName = (state.personal.name || "CV").trim().replace(/\s+/g, "_");
+        const prevTitle = document.title;
+        document.title = baseName + "_CV";
+        showToast("Choose 'Save as PDF' for ATS-readable selectable text.");
+        window.print();
+        setTimeout(() => {
+          document.title = prevTitle;
+        }, 500);
+      });
+
+      // JSON backup export/import
+      document.getElementById("exportJsonBtn").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const baseName = (state.personal.name || "cv").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-");
+        a.href = url;
+        a.download = baseName + "-backup.json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Backup JSON saved.");
+      });
+
+      document.getElementById("importJsonBtn").addEventListener("click", () => {
+        document.getElementById("importFileInput").click();
+      });
+
+      document.getElementById("importFileInput").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || "{}"));
+            if (!parsed || typeof parsed !== "object" || !parsed.personal) {
+              throw new Error("Invalid backup");
+            }
+            state = Object.assign(createEmptyData(), parsed);
+            saveState();
+            renderAllEditors();
+            showToast("CV backup loaded.");
+          } catch (err) {
+            showToast("Could not read that JSON file.");
+          }
+          e.target.value = "";
+        };
+        reader.readAsText(file);
+      });
+
+      // Sample & Clear
+      document.getElementById("loadSampleBtn").addEventListener("click", () => {
+        openConfirm(
+          "Load sample CV?",
+          "This will replace the current fields with the sample Operations Team Leader CV.",
+          "Load Sample",
+          () => {
+            state = createSampleData();
+            saveState();
+            renderAllEditors();
+            showToast("Sample CV loaded.");
+          }
+        );
+      });
+
+      document.getElementById("clearAllBtn").addEventListener("click", () => {
+        openConfirm(
+          "Clear all CV fields?",
+          "This empties every section in your browser so you can start fresh. Save a backup first if you want to keep your current draft.",
+          "Clear All",
+          () => {
+            state = createEmptyData();
+            saveState();
+            renderAllEditors();
+            showToast("All fields cleared.");
+          }
+        );
+      });
+
+      // Modals
+      document.getElementById("atsScoreBtn").addEventListener("click", openAtsModal);
+      document.getElementById("closeAtsModalBtn").addEventListener("click", closeAtsModal);
+      document.getElementById("doneAtsModalBtn").addEventListener("click", closeAtsModal);
+      document.getElementById("atsModal").addEventListener("click", (e) => {
+        if (e.target.id === "atsModal") closeAtsModal();
+      });
+
+      document.getElementById("closeConfirmModalBtn").addEventListener("click", closeConfirm);
+      document.getElementById("cancelConfirmBtn").addEventListener("click", closeConfirm);
+      document.getElementById("acceptConfirmBtn").addEventListener("click", () => {
+        const fn = pendingConfirmAction;
+        closeConfirm();
+        if (fn) fn();
+      });
+      document.getElementById("confirmModal").addEventListener("click", (e) => {
+        if (e.target.id === "confirmModal") closeConfirm();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeAtsModal();
+          closeConfirm();
+        }
+      });
+
+      // Initialize
+      renderAllEditors();
+    })();
+  </script>
+</body>
+</html>
